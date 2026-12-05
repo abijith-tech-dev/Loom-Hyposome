@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shuttle-Weft Hypsometer — Tapestry Loft Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar" aria-label="Game status and controls">
+      <div class="hud-brand">
+        <div class="brand-emblem" aria-hidden="true">◈</div>
+        <div>
+          <h1>Shuttle-Weft Hypsometer</h1>
+          <p class="subtitle" id="levelSubtitle">Level 1: Tapestry Loft Calibration</p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-card" id="moveCard">
+          <span class="stat-label">Move Budget</span>
+          <div class="stat-value-row">
+            <span class="stat-value" id="movesLeftValue">5</span>
+            <span class="stat-delta" id="movesDelta"></span>
+          </div>
+          <div class="budget-bar-track" aria-hidden="true">
+            <div class="budget-bar-fill" id="budgetBarFill"></div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">Shafts Measured</span>
+          <div class="stat-value-row">
+            <span class="stat-value" id="measuredValue">0 / 3</span>
+          </div>
+          <div class="lamp-row" id="lampRow" aria-hidden="true"></div>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">Hypsometer</span>
+          <div class="stat-value-row">
+            <span class="stat-value" id="hypsoReadout">S1 · E0</span>
+          </div>
+          <span class="stat-hint" id="warpStatusHint">Warp Threads: Idle</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <div class="level-tabs" role="group" aria-label="Level selection">
+          <button class="pill-btn active" id="btnLevel1" type="button">Lvl 1</button>
+          <button class="pill-btn" id="btnLevel2" type="button">Lvl 2</button>
+        </div>
+        <button class="icon-btn" id="btnRestart" type="button" title="Instant Restart (R)">
+          ↺ Restart <kbd>R</kbd>
+        </button>
+        <button class="icon-btn" id="btnMute" type="button" title="Toggle Sound (M)">
+          🔊
+        </button>
+        <button class="icon-btn" id="btnHelp" type="button" title="Rules & Controls (?)">
+          ?
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="1100" height="620" aria-label="Shuttle-Weft Hypsometer 2D Puzzle Canvas"></canvas>
+
+      <!-- Win / Lose / Help Overlay -->
+      <div class="overlay hidden" id="stateOverlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+        <div class="overlay-card">
+          <div class="overlay-badge" id="overlayBadge">CALIBRATED</div>
+          <h2 id="overlayTitle">Loft Calibrated!</h2>
+          <p id="overlayMessage">All vertical shafts measured within the move budget.</p>
+          <div class="overlay-metrics" id="overlayMetrics"></div>
+          <div class="overlay-actions">
+            <button class="primary-btn" id="overlayPrimaryBtn" type="button">Next Level</button>
+            <button class="secondary-btn" id="overlaySecondaryBtn" type="button">Restart Level (R)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rules Modal -->
+      <div class="overlay hidden" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="overlay-card help-card">
+          <div class="overlay-badge">LOFT MANUAL</div>
+          <h2 id="helpTitle">How to Play</h2>
+          <ul class="rules-list">
+            <li><strong>Goal:</strong> Calibrate every vertical shaft by landing your shuttle on its glowing <strong>Target Elevation Step</strong>.</li>
+            <li><strong>Two-Node Hypsometer:</strong>
+              <ul>
+                <li><strong>Boil Node (+2):</strong> Press <kbd>W</kbd> / <kbd>↑</kbd> or click <em>Boil +2</em> to raise elevation by 2 steps.</li>
+                <li><strong>Vent Node (-1):</strong> Press <kbd>S</kbd> / <kbd>↓</kbd> or click <em>Vent -1</em> to drop elevation by 1 step.</li>
+              </ul>
+            </li>
+            <li><strong>Shuttle Across Shafts:</strong> Press <kbd>A</kbd> / <kbd>←</kbd> or <kbd>D</kbd> / <kbd>→</kbd> (or click an adjacent shaft) to glide horizontally while keeping your current elevation.</li>
+            <li><strong>Strict Move Budget &amp; Refunds:</strong> Every move costs <strong>1 step</strong>. Landing an <strong>exact match</strong> on an unmeasured shaft locks it in and <strong>refunds +2 steps</strong>!</li>
+            <li><strong>Tangled Warp Threads (Level 2):</strong> Moving crimson warp knots patrol the loft. Colliding with one snags the shuttle (<strong>-2 Moves</strong>) and knocks you back.</li>
+          </ul>
+          <div class="overlay-actions">
+            <button class="primary-btn" id="btnCloseHelp" type="button">Back to Loom</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="control-dock" aria-label="Shuttle-Weft Hypsometer Controls">
+      <div class="node-controls">
+        <button class="ctrl-btn shuttle-btn" id="btnLeft" type="button">
+          <span class="ctrl-key">← / A</span>
+          <span class="ctrl-name">Shuttle Left</span>
+        </button>
+
+        <button class="ctrl-btn boil-btn" id="btnBoil" type="button">
+          <span class="ctrl-key">↑ / W</span>
+          <span class="ctrl-name">Node I: Boil <strong>+2</strong></span>
+        </button>
+
+        <button class="ctrl-btn vent-btn" id="btnVent" type="button">
+          <span class="ctrl-key">↓ / S</span>
+          <span class="ctrl-name">Node II: Vent <strong>-1</strong></span>
+        </button>
+
+        <button class="ctrl-btn shuttle-btn" id="btnRight" type="button">
+          <span class="ctrl-key">→ / D</span>
+          <span class="ctrl-name">Shuttle Right</span>
+        </button>
+      </div>
+
+      <div class="legend-strip">
+        <span><i class="swatch swatch-target"></i> Target Step</span>
+        <span><i class="swatch swatch-locked"></i> Calibrated (+2 Refund)</span>
+        <span><i class="swatch swatch-warp"></i> Tangled Warp (-2 Moves)</span>
+        <span>Click canvas shafts or use <kbd>WASD</kbd>/<kbd>Arrows</kbd> · <kbd>R</kbd> Restart</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
